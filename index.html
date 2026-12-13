@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zarpazoo Gestión Clínica v1.2 — Clínica Veterinaria (Demo Interactiva)</title>
+  <style>
+    :root {
+      --bg: #f2f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f7fafb;
+      --surface-hover: #edf2f5;
+      --border: #dce4e9;
+      --border-strong: #c4d1d9;
+      --text: #18262e;
+      --muted: #586c77;
+      --primary: #143d52;
+      --primary-2: #1d5470;
+      --primary-soft: #e6f1f6;
+      --accent: #0f766e;
+      --accent-soft: #e6f6f4;
+      --ok: #0e7047;
+      --ok-soft: #eaf8f1;
+      --warn: #a64b0a;
+      --warn-soft: #fef6eb;
+      --info: #1b56b3;
+      --info-soft: #edf4ff;
+      --danger: #b42318;
+      --danger-soft: #fef2f2;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(20, 61, 82, 0.05);
+      --shadow-md: 0 12px 32px rgba(20, 61, 82, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 13.5px;
+    }
+
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .titlebar {
+      background: #0d2938;
+      color: #d4e4ec;
+      padding: 8px 18px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #1a4459;
+    }
+    .titlebar-left { display: flex; align-items: center; gap: 10px; }
+    .win-controls { display: flex; gap: 6px; }
+    .win-controls span { width: 9px; height: 9px; border-radius: 50%; background: #365f75; display: inline-block; }
+    .titlebar-meta { color: #9cb9c9; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.28);
+      border: 1px solid rgba(94, 212, 198, 0.35);
+      color: #a9eee4;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+    .demo-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .demo-strip strong { color: var(--primary); }
+    .demo-strip-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .shell { display: grid; grid-template-columns: 248px 1fr; flex: 1; min-height: 0; }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+    .brand-name { font-weight: 700; font-size: 15px; color: var(--primary); }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; }
+    .nav-item:hover { background: var(--surface-hover); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      color: var(--muted);
+    }
+    .nav-item.active .nav-badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .sidebar-footer strong { color: var(--primary); display: block; margin-bottom: 5px; font-size: 12px; }
+
+    .main { padding: 20px 26px 40px; overflow-y: auto; }
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .page-header h1 { font-size: 21px; font-weight: 700; color: var(--primary); }
+    .page-header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-outline { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: #c5dde8; }
+    .btn-soft:hover { background: #d6e8f0; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f6c7c4; }
+    .btn-danger:hover { background: #fde2e1; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.12s, transform 0.12s;
+    }
+    .kpi-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .kpi-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 23px; font-weight: 700; color: var(--primary); }
+    .kpi-note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-box { position: relative; flex: 1; min-width: 240px; }
+    .search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .panel-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface-soft); }
+    .panel-head h2 { font-size: 14.5px; font-weight: 700; color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 11px 13px; border-bottom: 1px solid #ebf0f3; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: #f8fbfc; }
+
+    .code-id { font-weight: 700; color: var(--primary); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; }
+    .sub-line { display: block; font-size: 11.8px; color: var(--muted); margin-top: 2px; }
+    .alert-note {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      background: var(--accent-soft);
+      color: #0b5a54;
+      border-left: 2px solid var(--accent);
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; background: var(--primary-soft); color: var(--primary); margin-bottom: 3px; }
+    .tag-exotico { background: var(--accent-soft); color: var(--accent); }
+    .tag-iguala { background: var(--ok-soft); color: var(--ok); }
+    .tag-cirugia { background: var(--danger-soft); color: var(--danger); }
+
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .st-cit { background: var(--warn-soft); color: var(--warn); }
+    .st-con { background: var(--info-soft); color: var(--info); }
+    .st-uci { background: var(--danger-soft); color: var(--danger); }
+    .st-alt { background: var(--ok-soft); color: var(--ok); }
+
+    .money-ok { color: var(--ok); font-weight: 700; }
+    .money-due { color: var(--danger); font-weight: 700; }
+    .actions-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
+    .card h3 { font-size: 15px; color: var(--primary); margin-bottom: 10px; }
+
+    .route-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .route-time { font-weight: 700; color: var(--primary); font-size: 12.5px; white-space: nowrap; }
+
+    .catalog-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .catalog-price { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .catalog-meta { font-size: 12px; color: var(--muted); }
+
+    .bar-item { margin-bottom: 13px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+    .bar-track { height: 9px; background: #e3ebef; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(13, 41, 56, 0.42); display: none; justify-content: flex-end; z-index: 90; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: 100%; max-width: 480px; background: var(--surface); height: 100%; display: flex; flex-direction: column; box-shadow: -12px 0 36px rgba(0, 0, 0, 0.18); }
+    .drawer-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-footer { padding: 13px 20px; border-top: 1px solid var(--border); background: var(--surface-soft); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .detail-group { padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); }
+    .detail-group h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 4px; }
+    .detail-row span:first-child { color: var(--muted); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(13, 41, 56, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 12px; width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+    .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--surface); }
+    .modal-header h2 { font-size: 16.5px; color: var(--primary); }
+    .close-x { background: transparent; border: none; font-size: 20px; color: var(--muted); cursor: pointer; padding: 2px 8px; }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-soft); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .field input, .field select, .field textarea { padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-strong); font-size: 13px; font-family: inherit; background: #fff; }
+    .field textarea { min-height: 60px; resize: vertical; }
+
+    .print-sheet { border: 1px solid var(--border-strong); border-radius: 9px; padding: 20px; background: #fff; }
+    .print-top { display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 14px; }
+    .print-box { margin-top: 12px; padding: 12px; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 8px; font-size: 13px; }
+
+    .sync-log { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; background: #0f2430; color: #cee2ec; padding: 12px 14px; border-radius: 8px; max-height: 200px; overflow-y: auto; line-height: 1.6; }
+    .tour-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .tour-list li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-soft); font-size: 13px; }
+    .tour-list strong { color: var(--primary); display: block; margin-bottom: 2px; }
+
+    .hidden { display: none !important; }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow-md); opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.18s ease; z-index: 200; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+      .main { padding: 14px; }
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printModal, #printModal * { visibility: visible; }
+      #printModal { position: absolute; inset: 0; background: #fff; display: block !important; padding: 0; }
+      #printModal .modal { box-shadow: none; border: none; max-width: 100%; }
+      #printModal .modal-header, #printModal .modal-footer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <div class="win-controls" aria-hidden="true"><span></span><span></span><span></span></div>
+      <strong>Zarpazoo Gestión Clínica v1.2</strong>
+      <span class="titlebar-meta">Aplicación de escritorio Windows · Pago único (0 €/mes)</span>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      Bóveda cifrada AES-256 · Multi-PC: Recepción y Consulta
+    </div>
+  </div>
+
+  <div class="demo-strip">
+    <div>
+      <strong>Entorno de prueba interactivo para Clínica Veterinaria Zarpazoo (Toledo).</strong> Todos los cambios se guardan en este navegador para explorar el programa sin compromiso.
+    </div>
+    <div class="demo-strip-actions">
+      <button class="btn btn-soft btn-sm" id="btnOpenTour" type="button">Qué probar en 5 minutos</button>
+      <button class="btn btn-outline btn-sm" id="btnResetAll" type="button">Restaurar datos de ejemplo</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ZP</div>
+        <div>
+          <div class="brand-name">Clínica Zarpazoo</div>
+          <div class="brand-sub">Avda. de América, 3 · Toledo</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-label">Gestión clínica</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="visitas" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+              Consultas y Pacientes
+            </span>
+            <span class="nav-badge" id="badgeVisitas">0</span>
+          </button>
+          <button class="nav-item" data-view="agenda" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Agenda y Vacunas
+            </span>
+            <span class="nav-badge" id="badgeAgenda">0</span>
+          </button>
+          <button class="nav-item" data-view="igualas" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Propietarios e Igualas
+            </span>
+            <span class="nav-badge" id="badgeIgualas">0</span>
+          </button>
+          <button class="nav-item" data-view="tarifas" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              Servicios y Dietas
+            </span>
+            <span class="nav-badge" id="badgeTarifas">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="nav-section-label">Control y sistema</div>
+        <nav class="nav-list">
+          <button class="nav-item" data-view="caja" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Caja y Analítica
+            </span>
+          </button>
+          <button class="nav-item" data-view="multipc" type="button">
+            <span class="nav-item-left">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              Multi-PC y Copias
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <strong>Clínica configurada</strong>
+        <div>Avda. de América, 3 · 45004 Toledo</div>
+        <div>Tel: 925 22 60 99</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle">Consultas y Pacientes</h1>
+          <p id="pageSub">Haz clic en cualquier paciente para abrir su ficha clínica completa, historial, notas veterinarias o imprimir informe y recibo.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btnExportCsv" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar Excel (.csv)
+          </button>
+          <button class="btn btn-primary" id="btnNewVisit" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nueva consulta
+          </button>
+        </div>
+      </div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card" data-quick="HOY">
+          <div class="kpi-top"><span>Citas de hoy</span><span>Agenda</span></div>
+          <div class="kpi-val" id="kpiHoy">0</div>
+          <div class="kpi-note" id="kpiHoySub">0 en sala o pendientes</div>
+        </div>
+        <div class="kpi-card" data-quick="Exóticos">
+          <div class="kpi-top"><span>Pacientes exóticos</span><span>Especialidad</span></div>
+          <div class="kpi-val" id="kpiExoticos">0</div>
+          <div class="kpi-note">Aves, roedores y reptiles</div>
+        </div>
+        <div class="kpi-card" data-quick="IGUALA">
+          <div class="kpi-top"><span>Planes de Salud</span><span>Igualas activas</span></div>
+          <div class="kpi-val" id="kpiIgualas">0</div>
+          <div class="kpi-note">Pacientes con tarifa preventiva</div>
+        </div>
+        <div class="kpi-card" data-quick="TODOS">
+          <div class="kpi-top"><span>Facturación activa</span><span>Caja clínica</span></div>
+          <div class="kpi-val" id="kpiTotal">0 €</div>
+          <div class="kpi-note" id="kpiCobrado">Cobrado: 0 €</div>
+        </div>
+      </section>
+
+      <!-- VISTA 1: CONSULTAS Y PACIENTES -->
+      <section id="view-visitas">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" placeholder="Buscar por mascota, especie, microchip, propietario, vacuna o diagnóstico..." />
+          </div>
+          <div class="chips" id="filterChips">
+            <button class="chip active" data-filter="TODOS" type="button">Todos</button>
+            <button class="chip" data-filter="HOY" type="button">Hoy</button>
+            <button class="chip" data-filter="Exóticos" type="button">Exóticos</button>
+            <button class="chip" data-filter="Cirugía / UCI" type="button">Cirugía / UCI</button>
+            <button class="chip" data-filter="IGUALA" type="button">Plan de Salud</button>
+            <button class="chip" data-filter="PENDIENTE_COBRO" type="button">Pendiente cobro</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Historia / Chip</th>
+                  <th>Cita</th>
+                  <th>Paciente y Propietario</th>
+                  <th>Especialidad y Motivo</th>
+                  <th>Importe</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="visitsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: AGENDA Y VACUNAS -->
+      <section id="view-agenda" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Consultas de hoy por orden horario</h3>
+            <div id="agendaHoy"></div>
+          </div>
+          <div class="card">
+            <h3>Avisos de vacunación y revisiones próximas</h3>
+            <div id="agendaVacunas"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: PROPIETARIOS E IGUALAS -->
+      <section id="view-igualas" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Propietarios y Planes de Salud (Igualas anuales)</h2>
+            <span style="font-size:12px; color:var(--muted);">Pulsa «Nueva consulta» para abrir una visita con los datos del propietario y su mascota ya cargados.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Propietario</th>
+                  <th>Teléfono</th>
+                  <th>Mascota(s)</th>
+                  <th>Plan de Salud</th>
+                  <th>Próximo aviso</th>
+                  <th>Acción rápida</th>
+                </tr>
+              </thead>
+              <tbody id="ownersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: SERVICIOS Y DIETAS -->
+      <section id="view-tarifas" class="hidden">
+        <div class="grid-3" id="tarifasGrid"></div>
+      </section>
+
+      <!-- VISTA 5: CAJA Y ANALÍTICA -->
+      <section id="view-caja" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Facturación por área clínica</h3>
+            <div id="cajaAreas"></div>
+          </div>
+          <div class="card">
+            <h3>Cobros por forma de pago</h3>
+            <div id="cajaPagos"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 6: MULTI-PC Y COPIAS -->
+      <section id="view-multipc" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Multi-PC entre Recepción y Consulta (0 €/mes)</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+              Todos los historiales clínicos, microchips, vacunas y caja se guardan en un único archivo cifrado (<code>zarpazoo_clinica.vault</code>). Se comparte entre el PC de recepción y los despachos de consulta por red local u OneDrive sin pagar servidores externos.
+            </p>
+            <div class="detail-group" style="margin-bottom:12px;">
+              <h4>Configuración de bóveda clínica</h4>
+              <div class="detail-row"><span>Carpeta compartida</span><code>\\SERVIDOR-CLINICA\Zarpazoo_Datos\</code></div>
+              <div class="detail-row"><span>Cifrado RGPD</span><strong>AES-256-GCM local</strong></div>
+              <div class="detail-row"><span>Puestos conectados</span><strong>PC-Recepción · PC-Consulta-1 · PC-Exóticos</strong></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnSimSync" type="button">Simular sincronización de puestos</button>
+              <button class="btn btn-outline" id="btnBackupJson" type="button">Descargar copia de seguridad (.json)</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Registro de actividad clínica</h3>
+            <div class="sync-log" id="syncLog"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DRAWER FICHA CLÍNICA -->
+  <div class="drawer-backdrop" id="detailDrawer" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <strong id="drawerId" class="code-id">HC-000</strong>
+          <div id="drawerSub" style="font-size:12px; color:var(--muted);"></div>
+        </div>
+        <button class="close-x" id="btnCloseDrawer" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+      <div class="drawer-footer" id="drawerFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVA / EDITAR CONSULTA -->
+  <div class="modal-backdrop" id="visitModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="visitModalTitle">Nueva consulta — Clínica Zarpazoo</h2>
+        <button class="close-x" data-close="visitModal" type="button">&times;</button>
+      </div>
+      <form id="visitForm">
+        <div class="modal-body">
+          <input type="hidden" id="fId" />
+          <div class="form-grid">
+            <div class="field">
+              <label for="fMascota">Nombre de la mascota</label>
+              <input id="fMascota" type="text" required />
+            </div>
+            <div class="field">
+              <label for="fEspecie">Especie / Raza</label>
+              <input id="fEspecie" type="text" placeholder="Ej. Perro · Teckel / Conejo Belier" required />
+            </div>
+            <div class="field">
+              <label for="fChip">Microchip / Anilla</label>
+              <input id="fChip" type="text" placeholder="Ej. 941000024819201" />
+            </div>
+            <div class="field">
+              <label for="fPeso">Peso / Constantes</label>
+              <input id="fPeso" type="text" placeholder="Ej. 8,4 kg · 38,5 ºC" />
+            </div>
+            <div class="field">
+              <label for="fPropietario">Propietario</label>
+              <input id="fPropietario" type="text" required />
+            </div>
+            <div class="field">
+              <label for="fTelefono">Teléfono</label>
+              <input id="fTelefono" type="tel" required />
+            </div>
+            <div class="field">
+              <label for="fArea">Área clínica</label>
+              <select id="fArea" required>
+                <option value="Medicina general">Medicina general</option>
+                <option value="Exóticos">Exóticos</option>
+                <option value="Diagnóstico / Lab">Diagnóstico / Lab</option>
+                <option value="Cirugía / UCI">Cirugía / UCI</option>
+                <option value="Tienda / Dietas">Tienda / Dietas</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fIguala">Plan de Salud (Iguala)</label>
+              <select id="fIguala">
+                <option value="Sí">Sí (Iguala activa)</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFecha">Fecha cita</label>
+              <input id="fFecha" type="date" required />
+            </div>
+            <div class="field">
+              <label for="fHora">Hora</label>
+              <input id="fHora" type="text" required />
+            </div>
+            <div class="field full">
+              <label for="fMotivo">Motivo de consulta / Servicio</label>
+              <input id="fMotivo" type="text" required />
+            </div>
+            <div class="field full">
+              <label for="fAlerta">Próxima vacuna / Revisión recomendada</label>
+              <input id="fAlerta" type="text" placeholder="Ej. Recuerdo vacuna rabia en 12 meses / Revisión 7 días" />
+            </div>
+            <div class="field">
+              <label for="fTotal">Importe total (€)</label>
+              <input id="fTotal" type="number" min="0" step="0.5" required />
+            </div>
+            <div class="field">
+              <label for="fPagado">Cobrado (€)</label>
+              <input id="fPagado" type="number" min="0" step="0.5" required />
+            </div>
+            <div class="field">
+              <label for="fPagoMetodo">Forma de pago</label>
+              <select id="fPagoMetodo">
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Bizum">Bizum</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fEstado">Estado</label>
+              <select id="fEstado">
+                <option value="Citado">Citado</option>
+                <option value="En consulta">En consulta</option>
+                <option value="Hospitalización / UCI">Hospitalización / UCI</option>
+                <option value="Alta / Finalizada">Alta / Finalizada</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="fNotas">Notas clínicas / Tratamiento pautado</label>
+              <textarea id="fNotas"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close="visitModal" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar consulta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INFORME / RECIBO -->
+  <div class="modal-backdrop" id="printModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Informe Clínico y Recibo — Vista previa</h2>
+        <button class="close-x" data-close="printModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="printBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="printModal" type="button">Cerrar</button>
+        <button class="btn btn-primary" id="btnPrintNow" type="button">Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GUÍA RÁPIDA -->
+  <div class="modal-backdrop" id="tourModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Qué probar en esta demo (5 minutos)</h2>
+        <button class="close-x" data-close="tourModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="tour-list">
+          <li><strong>1. Abre la ficha clínica de cualquier mascota</strong>Haz clic sobre cualquier fila (perros, gatos o exóticos) para ver microchip, peso, Plan de Salud, editar notas clínicas e imprimir el informe y recibo oficial.</li>
+          <li><strong>2. Filtra por Exóticos, Cirugía/UCI o Planes de Salud</strong>Usa los chips superiores o las tarjetas KPI para aislar al instante consultas de exóticos, hospitalizados o pacientes con iguala activa.</li>
+          <li><strong>3. Crea una consulta desde Propietarios o desde Servicios y Dietas</strong>Entra en «Propietarios e Igualas» o en «Servicios y Dietas» para lanzar una visita o venta en 1 clic con los datos rellenos.</li>
+          <li><strong>4. Revisa Agenda de Vacunas, Caja y Multi-PC</strong>Comprueba los avisos de vacunación, el reparto de facturación por especialidad, la exportación a Excel (.csv) y el simulador Multi-PC entre recepción y consulta.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="tourModal" type="button">Entendido, empezar a probar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'zarpazoo_clinica_suite_v1';
+
+      function isoDay(offset) {
+        const d = new Date();
+        d.setDate(d.getDate() + (offset || 0));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      const TARIFAS = [
+        { nombre: 'Consulta medicina general', area: 'Medicina general', precio: 35, detalle: 'Exploración completa, constantes y pauta clínica.' },
+        { nombre: 'Consulta especialista animales exóticos', area: 'Exóticos', precio: 42, detalle: 'Aves, roedores, conejos y reptiles con revisión dental/nutricional.' },
+        { nombre: 'Vacuna anual + desparasitación interna', area: 'Medicina general', precio: 48, detalle: 'Incluye registro en cartilla/pasaporte y aviso para el año siguiente.' },
+        { nombre: 'Ecocardiografía + perfil laboratorio propio', area: 'Diagnóstico / Lab', precio: 95, detalle: 'Resultados en el acto con informe clínico imprimible.' },
+        { nombre: 'Plan de Salud Anual (Iguala preventiva)', area: 'Medicina general', precio: 180, detalle: 'Revisiones ilimitadas, vacunas anuales y controles preventivos.' },
+        { nombre: 'Dieta veterinaria Royal Canin Renal / Urinary', area: 'Tienda / Dietas', precio: 34, detalle: 'Control de prescripción dietética vinculada a la ficha del paciente.' },
+      ];
+
+      const OWNERS = [
+        { propietario: 'Laura Sánchez', telefono: '619 204 881', mascotas: 'Toby (Teckel · 6 años)', chip: '941000024819201', iguala: 'Sí', aviso: 'Vacuna Rabia + Polivalente (este mes)' },
+        { propietario: 'Raúl Moreno', telefono: '654 118 390', mascotas: 'Kiwi (Conejo Belier · 2 años)', chip: 'EX-00412', iguala: 'No', aviso: 'Revisión incisivos y vacuna mixomatosis' },
+        { propietario: 'Marta Pérez', telefono: '608 773 214', mascotas: 'Coco (Gato Común Europeo · 9 años)', chip: '941000019938412', iguala: 'Sí', aviso: 'Control cardiología / ecografía semestral' },
+        { propietario: 'David Cano', telefono: '677 490 128', mascotas: 'Max (Labrador · 4 años)', chip: '941000027712309', iguala: 'Sí', aviso: 'Revisión traumatología post-cirugía' },
+        { propietario: 'Isabel Vega', telefono: '635 882 910', mascotas: 'Pipo (Agapornis · 3 años)', chip: 'ANILLA-ES-884', iguala: 'No', aviso: 'Control plumaje y nutrición en 30 días' },
+      ];
+
+      function seedVisits() {
+        const hoy = isoDay(0), man = isoDay(1), d3 = isoDay(3);
+        return [
+          { id: 'HC-701', mascota: 'Toby', especie: 'Perro · Teckel', chip: '941000024819201', peso: '7,8 kg · 38,4 ºC', propietario: 'Laura Sánchez', telefono: '619 204 881', area: 'Medicina general', iguala: 'Sí', fecha: hoy, hora: '10:30', motivo: 'Vacuna anual Rabia + desparasitación interna', alerta: 'Próximo recuerdo: dentro de 12 meses', total: 0, pagado: 0, pagoMetodo: 'Tarjeta', estado: 'Alta / Finalizada', notas: 'Cubierto por Plan de Salud (Iguala activa). Sin reacciones.' },
+          { id: 'HC-702', mascota: 'Kiwi', especie: 'Exótico · Conejo Belier', chip: 'EX-00412', peso: '1,9 kg · 39,0 ºC', propietario: 'Raúl Moreno', telefono: '654 118 390', area: 'Exóticos', iguala: 'No', fecha: hoy, hora: '11:45', motivo: 'Consulta exóticos — revisión molar y vacuna RHDV', alerta: 'Control dental en 6 meses', total: 68, pagado: 68, pagoMetodo: 'Tarjeta', estado: 'En consulta', notas: 'Aumentar heno de festuca y reducir pienso granulado.' },
+          { id: 'HC-703', mascota: 'Coco', especie: 'Gato · Común Europeo', chip: '941000019938412', peso: '4,6 kg · 38,6 ºC', propietario: 'Marta Pérez', telefono: '608 773 214', area: 'Diagnóstico / Lab', iguala: 'Sí', fecha: hoy, hora: '13:00', motivo: 'Ecocardiografía de control + perfil renal laboratorio', alerta: 'Revisión cardiología en 6 meses', total: 95, pagado: 50, pagoMetodo: 'Bizum', estado: 'Citado', notas: 'Pendiente entrega dieta Royal Canin Renal 2 kg.' },
+          { id: 'HC-704', mascota: 'Max', especie: 'Perro · Labrador', chip: '941000027712309', peso: '31,2 kg · 38,5 ºC', propietario: 'David Cano', telefono: '677 490 128', area: 'Cirugía / UCI', iguala: 'Sí', fecha: hoy, hora: '16:30', motivo: 'Observación UCI post-cirugía ligamento cruzado', alerta: 'Retirada de puntos en 10 días', total: 240, pagado: 120, pagoMetodo: 'Tarjeta', estado: 'Hospitalización / UCI', notas: 'Bomba de infusión estable. Analgesia pautada cada 8 h.' },
+          { id: 'HC-705', mascota: 'Pipo', especie: 'Exótico · Agapornis', chip: 'ANILLA-ES-884', peso: '52 g', propietario: 'Isabel Vega', telefono: '635 882 910', area: 'Exóticos', iguala: 'No', fecha: man, hora: '11:00', motivo: 'Consulta exóticos — control respiratorio y peso', alerta: 'Revisión en 15 días', total: 42, pagado: 0, pagoMetodo: 'Efectivo', estado: 'Citado', notas: 'Traer foto de la jaula y dieta habitual.' },
+          { id: 'HC-706', mascota: 'Nala', especie: 'Perro · Golden Retriever', chip: '941000029104553', peso: '26,4 kg · 38,3 ºC', propietario: 'Javier Ruiz', telefono: '620 519 884', area: 'Tienda / Dietas', iguala: 'No', fecha: d3, hora: '18:00', motivo: 'Recogida saco Royal Canin Hypoallergenic + revisión piel', alerta: 'Renovar dieta en 45 días', total: 74, pagado: 74, pagoMetodo: 'Tarjeta', estado: 'Citado', notas: 'Evolución muy favorable sin picor.' },
+        ];
+      }
+
+      let visits = [];
+      visits = loadVisits();
+      let view = 'visitas';
+      let filter = 'TODOS';
+      let search = '';
+      let activeDrawerId = null;
+      const logs = [
+        '[09:05] Bóveda clínica cifrada abierta correctamente (AES-256-GCM).',
+        '[09:20] Sincronizado PC-Recepción con PC-Consulta-1: 6 historias activas.',
+        '[10:45] PC-Consulta-1 registró alta de Toby (HC-701 · Iguala activa).',
+      ];
+
+      function loadVisits() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p) && p.length) return p;
+          }
+        } catch (e) {}
+        const s = seedVisits();
+        saveVisits(s);
+        return s;
+      }
+      function saveVisits(list) {
+        visits = list;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function eur(n) { return Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'; }
+      function dateLabel(iso) {
+        if (iso === isoDay(0)) return 'Hoy';
+        if (iso === isoDay(1)) return 'Mañana';
+        const p = String(iso || '').split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+      }
+      function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function areaCls(a) {
+        if (a === 'Exóticos') return 'tag tag-exotico';
+        if (a === 'Cirugía / UCI') return 'tag tag-cirugia';
+        return 'tag';
+      }
+      function stCls(s) {
+        if (s === 'Alta / Finalizada') return 'pill st-alt';
+        if (s === 'Hospitalización / UCI') return 'pill st-uci';
+        if (s === 'En consulta') return 'pill st-con';
+        return 'pill st-cit';
+      }
+      function nextSt(s) {
+        const f = ['Citado', 'En consulta', 'Hospitalización / UCI', 'Alta / Finalizada'];
+        return f[(f.indexOf(s) + 1) % f.length];
+      }
+
+      function filteredVisits() {
+        const hoy = isoDay(0);
+        const q = search.trim().toLowerCase();
+        return visits.filter((v) => {
+          if (filter === 'HOY' && v.fecha !== hoy) return false;
+          if (filter === 'IGUALA' && v.iguala !== 'Sí') return false;
+          if (filter === 'PENDIENTE_COBRO' && Number(v.total) - Number(v.pagado) <= 0) return false;
+          if (['Exóticos', 'Cirugía / UCI'].includes(filter) && v.area !== filter) return false;
+          if (q) {
+            const hay = [v.id, v.mascota, v.especie, v.chip, v.propietario, v.telefono, v.area, v.motivo, v.alerta, v.estado, v.notas].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderAll() {
+        const hoy = isoDay(0);
+        const hoyAll = visits.filter((v) => v.fecha === hoy);
+        const hoyPend = hoyAll.filter((v) => v.estado !== 'Alta / Finalizada');
+        const exo = visits.filter((v) => v.area === 'Exóticos');
+        const ig = visits.filter((v) => v.iguala === 'Sí');
+        const tot = visits.reduce((a, v) => a + Number(v.total || 0), 0);
+        const cob = visits.reduce((a, v) => a + Number(v.pagado || 0), 0);
+
+        document.getElementById('kpiHoy').textContent = hoyAll.length;
+        document.getElementById('kpiHoySub').textContent = `${hoyPend.length} en sala o pendientes`;
+        document.getElementById('kpiExoticos').textContent = exo.length;
+        document.getElementById('kpiIgualas').textContent = ig.length;
+        document.getElementById('kpiTotal').textContent = eur(tot);
+        document.getElementById('kpiCobrado').textContent = `Cobrado: ${eur(cob)}`;
+
+        document.getElementById('badgeVisitas').textContent = visits.length;
+        document.getElementById('badgeAgenda').textContent = visits.filter((v) => v.estado !== 'Alta / Finalizada').length;
+        document.getElementById('badgeIgualas').textContent = OWNERS.length;
+        document.getElementById('badgeTarifas').textContent = TARIFAS.length;
+
+        renderTable();
+        renderAgenda();
+        renderOwners();
+        renderTarifas();
+        renderCaja();
+        renderLog();
+        if (activeDrawerId) {
+          const cur = visits.find((v) => v.id === activeDrawerId);
+          if (cur) renderDrawer(cur);
+          else closeDrawer();
+        }
+      }
+
+      function renderTable() {
+        const rows = filteredVisits();
+        const tb = document.getElementById('visitsBody');
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">No hay consultas que coincidan con este filtro.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map((v) => {
+          const due = Math.max(0, Number(v.total) - Number(v.pagado));
+          return `
+            <tr class="clickable" data-open-id="${esc(v.id)}">
+              <td><div class="code-id">${esc(v.id)}</div><span class="sub-line">${esc(v.chip || 'Sin chip')}</span></td>
+              <td><strong>${esc(dateLabel(v.fecha))}</strong><span class="sub-line">${esc(v.hora)}</span></td>
+              <td>
+                <strong>${esc(v.mascota)}</strong> <span style="color:var(--muted);">(${esc(v.especie)})</span>
+                <span class="sub-line">${esc(v.propietario)} · ${esc(v.telefono)}</span>
+                ${v.iguala === 'Sí' ? '<span class="tag tag-iguala" style="margin-top:4px;">Plan de Salud activo</span>' : ''}
+              </td>
+              <td>
+                <span class="${areaCls(v.area)}">${esc(v.area)}</span>
+                <div>${esc(v.motivo)}</div>
+                ${v.alerta ? `<div class="alert-note">${esc(v.alerta)}</div>` : ''}
+              </td>
+              <td>
+                <strong>${v.total === 0 ? 'Incluido' : eur(v.total)}</strong>
+                ${due > 0 ? `<span class="sub-line money-due">Pendiente: ${eur(due)}</span>` : `<span class="sub-line money-ok">${v.total === 0 ? 'Iguala' : 'Pagado'}</span>`}
+              </td>
+              <td><span class="${stCls(v.estado)}">${esc(v.estado)}</span></td>
+              <td onclick="event.stopPropagation()">
+                <div class="actions-row">
+                  <button class="btn btn-outline btn-sm" data-act="advance" data-id="${esc(v.id)}" type="button">Avanzar</button>
+                  <button class="btn btn-outline btn-sm" data-act="print" data-id="${esc(v.id)}" type="button">Informe</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAgenda() {
+        const hoy = isoDay(0);
+        const h = visits.filter((v) => v.fecha === hoy);
+        const vac = visits.filter((v) => v.alerta);
+        document.getElementById('agendaHoy').innerHTML = h.length ? h.map((v) => `
+          <div class="route-item">
+            <div>
+              <span class="${areaCls(v.area)}">${esc(v.area)}</span>
+              <strong>${esc(v.mascota)}</strong> (${esc(v.especie)})
+              <span class="sub-line">${esc(v.motivo)}</span>
+              <span class="sub-line">Propietario: ${esc(v.propietario)} · ${esc(v.telefono)}</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="route-time">${esc(v.hora)}</div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-primary btn-sm" data-act="finish" data-id="${esc(v.id)}" type="button">Dar alta</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<p style="color:var(--muted); font-size:13px;">No hay citas para hoy.</p>';
+
+        document.getElementById('agendaVacunas').innerHTML = vac.map((v) => `
+          <div class="route-item">
+            <div>
+              <strong>${esc(v.mascota)}</strong> — ${esc(v.propietario)}
+              <span class="sub-line">${esc(v.alerta)}</span>
+              <span class="sub-line">Tel: ${esc(v.telefono)}</span>
+            </div>
+            <button class="btn btn-outline btn-sm" data-act="print" data-id="${esc(v.id)}" type="button">Ver ficha</button>
+          </div>
+        `).join('');
+      }
+
+      function renderOwners() {
+        document.getElementById('ownersBody').innerHTML = OWNERS.map((o, idx) => `
+          <tr>
+            <td><strong>${esc(o.propietario)}</strong></td>
+            <td>${esc(o.telefono)}</td>
+            <td>${esc(o.mascotas)}</td>
+            <td>${o.iguala === 'Sí' ? '<span class="tag tag-iguala">Iguala activa</span>' : '<span class="sub-line">Sin iguala</span>'}</td>
+            <td style="color:var(--muted);">${esc(o.aviso)}</td>
+            <td><button class="btn btn-soft btn-sm" data-owner-idx="${idx}" type="button">Nueva consulta</button></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderTarifas() {
+        document.getElementById('tarifasGrid').innerHTML = TARIFAS.map((t, idx) => `
+          <div class="catalog-card">
+            <div>
+              <span class="${areaCls(t.area)}">${esc(t.area)}</span>
+              <h3 style="margin:6px 0 4px; font-size:15px; color:var(--primary);">${esc(t.nombre)}</h3>
+              <p class="catalog-meta">${esc(t.detalle)}</p>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+                <span class="catalog-price">${eur(t.precio)}</span>
+              </div>
+              <button class="btn btn-primary btn-sm" style="width:100%;" data-tar-idx="${idx}" type="button">Registrar visita / servicio</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCaja() {
+        const areas = ['Medicina general', 'Exóticos', 'Diagnóstico / Lab', 'Cirugía / UCI', 'Tienda / Dietas'];
+        const maxA = Math.max(1, ...areas.map((a) => visits.filter((v) => v.area === a).reduce((s, v) => s + Number(v.total), 0)));
+        document.getElementById('cajaAreas').innerHTML = areas.map((a) => {
+          const arr = visits.filter((v) => v.area === a);
+          const tot = arr.reduce((s, v) => s + Number(v.total), 0);
+          return `<div class="bar-item"><div class="bar-head"><span>${esc(a)} (${arr.length})</span><span>${eur(tot)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((tot / maxA) * 100)}%"></div></div></div>`;
+        }).join('');
+
+        const pagos = ['Tarjeta', 'Efectivo', 'Bizum'];
+        const maxP = Math.max(1, ...pagos.map((m) => visits.filter((v) => (v.pagoMetodo || 'Tarjeta') === m).reduce((s, v) => s + Number(v.pagado), 0)));
+        document.getElementById('cajaPagos').innerHTML = pagos.map((m) => {
+          const cob = visits.filter((v) => (v.pagoMetodo || 'Tarjeta') === m).reduce((s, v) => s + Number(v.pagado), 0);
+          return `<div class="bar-item"><div class="bar-head"><span>${esc(m)}</span><span>${eur(cob)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((cob / maxP) * 100)}%"></div></div></div>`;
+        }).join('');
+      }
+
+      function renderLog() { document.getElementById('syncLog').innerHTML = logs.map((l) => `<div>${esc(l)}</div>`).join(''); }
+
+      function openDrawer(id) {
+        const v = visits.find((x) => x.id === id);
+        if (!v) return;
+        activeDrawerId = id;
+        renderDrawer(v);
+        document.getElementById('detailDrawer').classList.add('open');
+      }
+      function closeDrawer() { activeDrawerId = null; document.getElementById('detailDrawer').classList.remove('open'); }
+
+      function renderDrawer(v) {
+        const due = Math.max(0, Number(v.total) - Number(v.pagado));
+        document.getElementById('drawerId').textContent = `${v.id} · ${v.mascota}`;
+        document.getElementById('drawerSub').textContent = `${v.especie} · ${v.area}`;
+        document.getElementById('drawerBody').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="${stCls(v.estado)}">${esc(v.estado)}</span>
+            <button class="btn btn-outline btn-sm" data-act="advance" data-id="${esc(v.id)}" type="button">Pasar a ${esc(nextSt(v.estado))}</button>
+          </div>
+          <div class="detail-group">
+            <h4>Identificación del paciente</h4>
+            <div class="detail-row"><span>Microchip / Anilla</span><strong>${esc(v.chip || 'No registrado')}</strong></div>
+            <div class="detail-row"><span>Peso / Constantes</span><span>${esc(v.peso || '-')}</span></div>
+            <div class="detail-row"><span>Plan de Salud (Iguala)</span><strong>${esc(v.iguala)}</strong></div>
+            <div class="detail-row"><span>Propietario</span><span>${esc(v.propietario)} (${esc(v.telefono)})</span></div>
+          </div>
+          <div class="detail-group">
+            <h4>Consulta y facturación</h4>
+            <p style="font-size:13px; margin-bottom:6px;"><strong>Motivo:</strong> ${esc(v.motivo)}</p>
+            ${v.alerta ? `<div class="alert-note" style="display:block; margin-bottom:8px;">${esc(v.alerta)}</div>` : ''}
+            <div class="detail-row"><span>Total</span><strong>${eur(v.total)}</strong></div>
+            <div class="detail-row"><span>Cobrado</span><span class="money-ok">${eur(v.pagado)}</span></div>
+            <div class="detail-row"><span>Pendiente</span><span class="${due > 0 ? 'money-due' : 'money-ok'}">${eur(due)}</span></div>
+          </div>
+          <div class="detail-group">
+            <h4>Notas clínicas y tratamiento</h4>
+            <textarea id="drawerNoteInput" style="width:100%; min-height:70px; padding:8px; border:1px solid var(--border-strong); border-radius:7px; font-family:inherit; font-size:13px;">${esc(v.notas || '')}</textarea>
+            <button class="btn btn-soft btn-sm" id="btnSaveDrawerNote" style="margin-top:8px;" type="button">Guardar nota clínica</button>
+          </div>
+        `;
+        document.getElementById('drawerFooter').innerHTML = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${due > 0 ? `<button class="btn btn-primary btn-sm" data-act="pay" data-id="${esc(v.id)}" type="button">Cobrar resto (${eur(due)})</button>` : ''}
+            <button class="btn btn-outline btn-sm" data-act="print" data-id="${esc(v.id)}" type="button">Imprimir informe</button>
+            <button class="btn btn-outline btn-sm" data-act="edit" data-id="${esc(v.id)}" type="button">Editar</button>
+          </div>
+          <button class="btn btn-danger btn-sm" data-act="delete" data-id="${esc(v.id)}" type="button">Eliminar</button>
+        `;
+        document.getElementById('btnSaveDrawerNote').addEventListener('click', () => {
+          const val = document.getElementById('drawerNoteInput').value.trim();
+          saveVisits(visits.map((x) => (x.id === v.id ? { ...x, notas: val } : x)));
+          toast('Nota clínica guardada');
+          renderAll();
+        });
+      }
+
+      function openVisitModal(prefill) {
+        const isEdit = prefill && prefill.id;
+        document.getElementById('visitModalTitle').textContent = isEdit ? `Editar consulta ${prefill.id}` : 'Nueva consulta — Clínica Zarpazoo';
+        document.getElementById('fId').value = isEdit ? prefill.id : '';
+        document.getElementById('fMascota').value = (prefill && prefill.mascota) || '';
+        document.getElementById('fEspecie').value = (prefill && prefill.especie) || '';
+        document.getElementById('fChip').value = (prefill && prefill.chip) || '';
+        document.getElementById('fPeso').value = (prefill && prefill.peso) || '';
+        document.getElementById('fPropietario').value = (prefill && prefill.propietario) || '';
+        document.getElementById('fTelefono').value = (prefill && prefill.telefono) || '';
+        document.getElementById('fArea').value = (prefill && prefill.area) || 'Medicina general';
+        document.getElementById('fIguala').value = (prefill && prefill.iguala) || 'No';
+        document.getElementById('fFecha').value = (prefill && prefill.fecha) || isoDay(0);
+        document.getElementById('fHora').value = (prefill && prefill.hora) || '11:00';
+        document.getElementById('fMotivo').value = (prefill && prefill.motivo) || '';
+        document.getElementById('fAlerta').value = (prefill && prefill.alerta) || '';
+        document.getElementById('fTotal').value = prefill && prefill.total != null ? prefill.total : 35;
+        document.getElementById('fPagado').value = prefill && prefill.pagado != null ? prefill.pagado : 35;
+        document.getElementById('fPagoMetodo').value = (prefill && prefill.pagoMetodo) || 'Tarjeta';
+        document.getElementById('fEstado').value = (prefill && prefill.estado) || 'Citado';
+        document.getElementById('fNotas').value = (prefill && prefill.notas) || '';
+        document.getElementById('visitModal').classList.add('open');
+      }
+
+      function openPrint(v) {
+        const due = Math.max(0, Number(v.total) - Number(v.pagado));
+        document.getElementById('printBody').innerHTML = `
+          <div class="print-sheet">
+            <div class="print-top">
+              <div>
+                <strong style="font-size:17px; color:var(--primary);">Clínica Veterinaria Zarpazoo</strong>
+                <div style="font-size:11.5px; color:var(--muted);">Avda. de América, 3 · 45004 Toledo · Tel: 925 22 60 99</div>
+              </div>
+              <div style="text-align:right;">
+                <strong class="code-id" style="font-size:15px;">${esc(v.id)}</strong>
+                <div style="font-size:11.5px; color:var(--muted);">${esc(dateLabel(v.fecha))} · ${esc(v.hora)}</div>
+              </div>
+            </div>
+            <p><strong>Paciente:</strong> ${esc(v.mascota)} (${esc(v.especie)}) · <strong>Chip:</strong> ${esc(v.chip || '-')}</p>
+            <p style="margin-top:5px;"><strong>Propietario:</strong> ${esc(v.propietario)} (${esc(v.telefono)}) · <strong>Plan de Salud:</strong> ${esc(v.iguala)}</p>
+            <p style="margin-top:5px;"><strong>Peso / Constantes:</strong> ${esc(v.peso || '-')} · <strong>Área:</strong> ${esc(v.area)}</p>
+            <div class="print-box">
+              <strong>Motivo / Actuación:</strong> ${esc(v.motivo)}<br/>
+              <strong>Observaciones y tratamiento:</strong> ${esc(v.notas || 'Sin observaciones adicionales.')}<br/>
+              <strong>Próximo recordatorio:</strong> ${esc(v.alerta || '-')}
+            </div>
+            <p style="margin-top:12px;"><strong>Total:</strong> ${eur(v.total)} · <strong>Cobrado:</strong> ${eur(v.pagado)} · <strong>Pendiente:</strong> ${eur(due)}</p>
+          </div>
+        `;
+        document.getElementById('printModal').classList.add('open');
+      }
+
+      function exportCsv() {
+        const head = ['Historia', 'Fecha', 'Hora', 'Mascota', 'Especie', 'Microchip', 'Propietario', 'Telefono', 'Area', 'Iguala', 'Motivo', 'Total_EUR', 'Cobrado_EUR', 'Pendiente_EUR', 'Pago', 'Estado'];
+        const rows = visits.map((v) => [v.id, v.fecha, v.hora, v.mascota, v.especie, v.chip, v.propietario, v.telefono, v.area, v.iguala, v.motivo, v.total, v.pagado, Math.max(0, Number(v.total) - Number(v.pagado)), v.pagoMetodo, v.estado]);
+        const csv = '\uFEFF' + [head, ...rows].map((r) => r.map((x) => `"${String(x || '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Clinica_Zarpazoo_${isoDay(0)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Excel (.csv) descargado');
+      }
+
+      function switchView(v) {
+        view = v;
+        document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+        ['visitas', 'agenda', 'igualas', 'tarifas', 'caja', 'multipc'].forEach((id) => {
+          document.getElementById(`view-${id}`).classList.toggle('hidden', id !== v);
+        });
+        const meta = {
+          visitas: ['Consultas y Pacientes', 'Haz clic en cualquier paciente para abrir su ficha clínica completa, historial, notas veterinarias o imprimir informe y recibo.'],
+          agenda: ['Agenda y Vacunas', 'Citas del día y recordatorios automáticos de vacunaciones y revisiones.'],
+          igualas: ['Propietarios e Igualas', 'Cartera de clientes, mascotas vinculadas y estado de Planes de Salud anuales.'],
+          tarifas: ['Servicios y Dietas', 'Tarifario clínico y dietas veterinarias para registrar visitas o ventas en 1 clic.'],
+          caja: ['Caja y Analítica', 'Desglose de facturación por especialidad clínica y forma de pago.'],
+          multipc: ['Multi-PC y Copias', 'Sincronización cifrada entre Recepción y Consulta sin cuotas mensuales.'],
+        };
+        document.getElementById('pageTitle').textContent = meta[v][0];
+        document.getElementById('pageSub').textContent = meta[v][1];
+      }
+
+      function setFilter(f) {
+        filter = f;
+        document.querySelectorAll('#filterChips .chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === f));
+        if (view !== 'visitas') switchView('visitas');
+        renderTable();
+      }
+
+      document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+      document.getElementById('searchInput').addEventListener('input', (e) => { search = e.target.value; renderTable(); });
+      document.querySelectorAll('#filterChips .chip').forEach((c) => c.addEventListener('click', () => setFilter(c.dataset.filter)));
+      document.querySelectorAll('.kpi-card').forEach((k) => k.addEventListener('click', () => setFilter(k.dataset.quick)));
+
+      document.getElementById('btnNewVisit').addEventListener('click', () => openVisitModal(null));
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('btnPrintNow').addEventListener('click', () => window.print());
+      document.getElementById('btnOpenTour').addEventListener('click', () => document.getElementById('tourModal').classList.add('open'));
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('detailDrawer').addEventListener('click', (e) => { if (e.target.id === 'detailDrawer') closeDrawer(); });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        saveVisits(seedVisits());
+        search = '';
+        document.getElementById('searchInput').value = '';
+        setFilter('TODOS');
+        renderAll();
+        toast('Datos de ejemplo restaurados');
+      });
+
+      document.getElementById('btnSimSync').addEventListener('click', () => {
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        logs.unshift(`[${hhmm}] Sincronización completada: ${visits.length} historias verificadas entre PC-Recepción y PC-Consulta-1.`);
+        renderLog();
+        toast('Sincronización de puestos completada');
+      });
+
+      document.getElementById('btnBackupJson').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify({ clinica: 'Clínica Veterinaria Zarpazoo', fecha: isoDay(0), consultas: visits }, null, 2)], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Copia_Zarpazoo_${isoDay(0)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('Copia de seguridad descargada');
+      });
+
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+        document.getElementById(b.dataset.close).classList.remove('open');
+      }));
+
+      document.getElementById('visitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const exId = document.getElementById('fId').value;
+        const item = {
+          id: exId || `HC-${701 + visits.length + Math.floor(Math.random() * 9)}`,
+          mascota: document.getElementById('fMascota').value.trim(),
+          especie: document.getElementById('fEspecie').value.trim(),
+          chip: document.getElementById('fChip').value.trim(),
+          peso: document.getElementById('fPeso').value.trim(),
+          propietario: document.getElementById('fPropietario').value.trim(),
+          telefono: document.getElementById('fTelefono').value.trim(),
+          area: document.getElementById('fArea').value,
+          iguala: document.getElementById('fIguala').value,
+          fecha: document.getElementById('fFecha').value,
+          hora: document.getElementById('fHora').value.trim(),
+          motivo: document.getElementById('fMotivo').value.trim(),
+          alerta: document.getElementById('fAlerta').value.trim(),
+          total: Number(document.getElementById('fTotal').value || 0),
+          pagado: Number(document.getElementById('fPagado').value || 0),
+          pagoMetodo: document.getElementById('fPagoMetodo').value,
+          estado: document.getElementById('fEstado').value,
+          notas: document.getElementById('fNotas').value.trim(),
+        };
+        if (exId) {
+          saveVisits(visits.map((v) => (v.id === exId ? item : v)));
+          toast(`Consulta ${item.id} actualizada`);
+        } else {
+          saveVisits([item, ...visits]);
+          toast(`Consulta ${item.id} registrada`);
+        }
+        document.getElementById('visitModal').classList.remove('open');
+        renderAll();
+      });
+
+      document.addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-open-id]');
+        if (row && !e.target.closest('button')) { openDrawer(row.dataset.openId); return; }
+        const oBtn = e.target.closest('[data-owner-idx]');
+        if (oBtn) {
+          const o = OWNERS[Number(oBtn.dataset.ownerIdx)];
+          const petName = o.mascotas.split(' (')[0];
+          const petSpec = (o.mascotas.split('(')[1] || '').replace(')', '');
+          openVisitModal({ propietario: o.propietario, telefono: o.telefono, mascota: petName, especie: petSpec, chip: o.chip, iguala: o.iguala });
+          return;
+        }
+        const tBtn = e.target.closest('[data-tar-idx]');
+        if (tBtn) {
+          const t = TARIFAS[Number(tBtn.dataset.tarIdx)];
+          openVisitModal({ area: t.area, motivo: t.nombre, total: t.precio, pagado: t.precio });
+          return;
+        }
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const id = btn.dataset.id, act = btn.dataset.act;
+        const v = visits.find((x) => x.id === id);
+        if (!v) return;
+        if (act === 'advance') {
+          const ns = nextSt(v.estado);
+          saveVisits(visits.map((x) => (x.id === id ? { ...x, estado: ns } : x)));
+          toast(`${id} actualizado a ${ns}`);
+          renderAll();
+        } else if (act === 'finish') {
+          saveVisits(visits.map((x) => (x.id === id ? { ...x, estado: 'Alta / Finalizada' } : x)));
+          toast(`${id} dado de alta`);
+          renderAll();
+        } else if (act === 'pay') {
+          saveVisits(visits.map((x) => (x.id === id ? { ...x, pagado: x.total } : x)));
+          toast(`${id} cobrado al 100 %`);
+          renderAll();
+        } else if (act === 'print') {
+          openPrint(v);
+        } else if (act === 'edit') {
+          openVisitModal(v);
+        } else if (act === 'delete') {
+          saveVisits(visits.filter((x) => x.id !== id));
+          toast(`Consulta ${id} eliminada`);
+          renderAll();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
